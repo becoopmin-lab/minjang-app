@@ -502,6 +502,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .pt-btn.b0{background:#F3ECE3}.pt-btn.b1{background:#FBF7F1}.pt-btn.b2{background:#FBEFE3}.pt-btn.b3{background:#F8E3CC}
 .pt-btn.hit{background:linear-gradient(135deg,#C75D26,#A8441A);color:#fff}
 #view-score .card{padding-left:10px;padding-right:10px}#view-score .crit-row{padding:9px 7px 10px}
+.thanks{text-align:center;font-size:17px;font-weight:800;color:#A8481A;padding:14px 8px 6px}
 .scale{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 12px;font-size:13px;color:var(--ink-soft);margin:0 4px 10px}.scale b{color:var(--ink)}
 .grp{font-size:14px;font-weight:800;color:#A8481A;margin:14px 4px 7px}.crit-max{color:var(--ink-soft);font-size:12.5px}
 .crit-row.filled .crit-val-chip{color:#A8481A}.crit-val-chip{white-space:nowrap}
@@ -518,7 +519,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
     <div>
       <h1 class="app-title">(26년) 디자이너 승급시험</h1>
     </div>
-    <div class="ver-badge">현재 버전<br><b id="app-build">2026-12-29 11:44</b></div>
+    <div class="ver-badge">현재 버전<br><b id="app-build">2026-12-29 12:01</b></div>
   </div>
   <div class="pinned-cands" id="pinned-cands"></div>
 </header>
@@ -567,7 +568,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
     <div class="card">
       <div class="card-head" style="margin-bottom:8px;"><label class="card-title" for="cand-memo">전체 한마디 (안 써도 돼요)</label></div>
       <div id="memoBox"></div>
-      <div class="askrow"><button type="button" class="lnk" id="wipe">이 분 점수 지우기</button><span id="wipeAsk" hidden><button type="button" class="mini danger" id="wipeYes">네, 지울게요</button> <button type="button" class="lnk" id="wipeNo">그냥 두기</button></span><button type="button" class="mini" id="wipeUndo" hidden>지운 점수 되돌리기</button></div>
     </div>
   </section>
 
@@ -586,8 +586,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
       <textarea class="copy-preview" id="copy-preview" readonly aria-label="보낼 점수 글"></textarea>
       <p class="tiny-note"><span id="saved"></span>. 보낸 뒤에 점수를 고치면 한 번 더 보내 주세요.</p>
     </div>
-    <details class="card fold"><summary>다른 평가자가 이 폰으로 채점하기</summary><p class="say2">지금까지 매긴 점수는 그대로 남고, 빈 채점표가 새로 열려요.</p><button type="button" class="btn btn-ghost wide" id="btn-new">새 평가자로 시작</button></details>
-    <details class="card fold" id="restoreBox"><summary>점수가 사라졌어요</summary><p class="say2">전에 보낸 점수 글이 카톡에 있으면, 통째로 붙여 넣어 이어서 할 수 있어요.</p><textarea class="text-input" id="restoreText" rows="4" aria-label="전에 보낸 점수 글"></textarea><p class="msg bad" id="restoreMsg" role="alert"></p><button type="button" class="btn btn-ghost wide" id="restoreGo">이어서 하기</button></details>
+    <p class="thanks">채점하느라 고생하셨습니다</p>
   </section>
 
   <section id="view-reveal" hidden>
@@ -756,7 +755,6 @@ function pills(){const j=cur();[...$('pinned-cands').children].forEach((b,i)=>{c
   b.children[1].textContent=n||'빈 칸';b.children[2].textContent=l===CELLS?'—':l?l+'칸 남음':fmt(tot(sc))+'점';b.querySelector('i').style.width=(1-l/CELLS)*100+'%'})}
 
 // ── 채점하기 ──
-let undoSc=null;
 function field(box,tag,props,val,on){ // 사람을 바꿀 때 칸을 새로 만들어서, 앞사람에게 쓰던 글이 섞이지 않게 함
   const e=el(tag,props);e.value=val;e.oninput=()=>on(e.value);box.replaceChildren(e)}
 function drawScore(soft){
@@ -766,7 +764,6 @@ function drawScore(soft){
     field($('memoBox'),'textarea',{id:'cand-memo',className:'text-input',rows:2,maxLength:200,placeholder:'잘한 점, 더 연습할 점'},j.memo[i],v=>{const k=cur();k.memo[i]=v;touchJ(k);chrome()});
   }
   if(!(soft&&document.activeElement?.classList.contains('nt'))){$('pres-criteria').replaceChildren(...range(NP).map(k=>row(k)));drawWork()}
-  $('wipeAsk').hidden=true;$('wipe').hidden=false;$('wipeUndo').hidden=!(undoSc&&undoSc.id===j.id&&undoSc.ex===i);
   chrome();status();
 }
 for(const e of document.querySelectorAll('.scale'))e.replaceChildren(...MEAN.map(([hi,t],i)=>el('span',{className:'b'+i},el('b',{textContent:`${i?MEAN[i-1][0]+1:1}~${hi}`}),' '+t)));
@@ -783,7 +780,7 @@ function note(k,name){const q=S.ex+'_'+k,e=el('input',{className:'text-input nt'
   e.oninput=()=>{const j=cur();j.nt=j.nt&&typeof j.nt==='object'?j.nt:{};if(e.value.trim())j.nt[q]=e.value;else delete j.nt[q];touchJ(j);chrome()};return e}
 function paintRow(r,k){const v=cur().sc[S.ex][k];r.classList.toggle('filled',v!==null);r.querySelector('.crit-val-chip').textContent=v===null?'—':`${v}점 ${mean(v)}`;
   for(const b of r.querySelectorAll('.pt-btn')){const on=+b.dataset.v===v;b.classList.toggle('hit',on);b.setAttribute('aria-pressed',on)}}
-function set(k,v){const j=cur(),a=j.sc[S.ex];if(a[k]===v)return;a[k]=v;undoSc=null;$('wipeUndo').hidden=true;touchJ(j);paintRow($('it'+k),k);chrome()}
+function set(k,v){const j=cur(),a=j.sc[S.ex];if(a[k]===v)return;a[k]=v;touchJ(j);paintRow($('it'+k),k);chrome()}
 function chrome(){
   const j=cur(),i=S.ex,sc=j.sc[i],l=left(sc),[st,txt]=state1(sc),p=pPart(sc),ws=range(W).map(w=>w100(sc,w)),n=label(exName(j,i),i);pills();
   $('hero-label').textContent=`${i+1}번 · ${CELLS}칸 중 ${CELLS-l}칸`;$('hero-total').textContent=fmt(tot(sc));$('hero-status').textContent=st==='ing'?`채점 중 · ${l}칸 남음`:st==='wait'?'채점 전':txt+' · 100점 만점';
@@ -796,9 +793,6 @@ function chrome(){
   const open=range(N).map(d=>(i+1+d)%N).find(q=>left(j.sc[q]));$('bb-next').textContent=l?`빈 칸 ${l}`:open!==undefined?'다음 분':'보내기';
   $('bb-next').onclick=()=>{if(l){const k=sc.indexOf(null);if(k>=NP){const w=Math.floor((k-NP)/NC);if(w!==S.wk){S.wk=w;drawWork();chrome()}}const e=$('it'+k);e.scrollIntoView({block:'center'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),900)}else if(open!==undefined){S.wk=0;pick(open)}else setMode('summary')};
 }
-$('wipe').onclick=()=>{$('wipe').hidden=true;$('wipeAsk').hidden=false};$('wipeNo').onclick=()=>{$('wipe').hidden=false;$('wipeAsk').hidden=true};
-$('wipeYes').onclick=()=>{const j=cur();undoSc={id:j.id,ex:S.ex,sc:[...j.sc[S.ex]]};j.sc[S.ex]=Array(CELLS).fill(null);touchJ(j);drawScore()};
-$('wipeUndo').onclick=()=>{const j=cur();if(!undoSc)return;j.sc[S.ex]=undoSc.sc;undoSc=null;touchJ(j);drawScore()};
 
 // ── 집계 · 보내기 ──
 function sendText(j){return['[브래뉴헤어 (26년) 디자이너 승급시험 점수]',`평가자: ${clean(j.name)}`,...range(N).flatMap(i=>{const sc=j.sc[i],l=left(sc),h=[i+1+'번',clean(exName(j,i))].filter(Boolean).join(' ');return l===CELLS?[`${h}: 채점 전`]:[`${h}: ${l?l+'칸 남음':fmt(tot(sc))+'점'} (발표 ${num(pPart(sc))}, 작품 ${range(W).map(w=>num(w100(sc,w))).join(' · ')})`]}),'발표는 10점, 작품은 하나에 100점 만점이고 30점으로 바꿔 더해요.','','아래 줄은 앱이 읽는 줄이에요. 지우지 마세요.',encode(j)].join('\n')}
@@ -815,10 +809,6 @@ async function copyText(ta,msg,done){
   msg.className='msg '+(ok?'good':'bad');msg.textContent=ok?done:'복사가 막혀 있어요. 아래 글을 길게 눌러 모두 선택하고 복사해 주세요.';return ok;
 }
 $('btn-copy').onclick=async()=>{const j=cur(),t=j.t;if(await copyText($('copy-preview'),$('copyMsg'),isOwner()?'복사했어요.':'복사했어요. 이제 카톡에 붙여 넣어 보내 주세요.')){j.sent=t;touchJ(j,false)}};
-$('btn-new').onclick=()=>{evIn.blur();S.cur=null;draft=newJudge();S.ex=0;S.wk=0;undoSc=null;evIn.value='';$('btn-new').closest('details').open=false;setMode('score')};
-$('restoreGo').onclick=()=>{const{out,bad,old}=decode($('restoreText').value),m=$('restoreMsg');
-  if(out.length!==1){m.textContent=out.length?'여러 분의 글이 들어 있어요. 본인 것 하나만 넣어 주세요.':old?'옛날 채점 앱의 글이라 배점이 달라서 못 넣어요.':bad?'글이 중간에 잘렸어요. 처음부터 끝까지 복사해 주세요.':'점수 글이 아니에요. 맨 끝의 <SG5 줄까지 복사해 주세요.';return}
-  S.cur=take(out[0],'here').j.id;S.ex=0;S.wk=0;$('restoreText').value='';m.textContent='';$('restoreBox').open=false;setMode('score')};
 
 // ── 모으기 ──
 function take(d,src){const o=S.judges[d.id];let how='new';if(o&&live(o))how=o.t>d.t?'old':o.t===d.t?'same':'up';
